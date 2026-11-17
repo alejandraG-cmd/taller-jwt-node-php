@@ -96,6 +96,18 @@ const verificarToken = (req, res, next) => {
     });
 };
 
+// CRUD SOBRE JSON
+app.get('/api/tareas', verificarToken, (req, res) => {
+    const tareas = leerDatos();
+    res.status(200).json({
+        success: true,
+        status: 200,
+        mensaje: `Acceso concedido para usuario: ${req.user.username}`,
+        total: tareas.length,
+        data: tareas
+    });
+});
+
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         success: true,
