@@ -58,6 +58,44 @@ app.post('/api/login', (req, res) => {
     });
 });
 
+// Middleware de verificación de Token
+const verificarToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    if (!authHeader) {
+        return res.status(401).json({
+            success: false,
+            status: 401,
+            error: 'Unauthorized',
+            message: 'Cabecera de autorización (Authorization) faltante'
+        });
+    }
+
+    const parts = authHeader.split(' ');
+    if (parts.length !== 2 || parts[0] !== 'Bearer' || !parts[1]) {
+        return res.status(401).json({
+            success: false,
+            status: 401,
+            error: 'Unauthorized',
+            message: 'Formato de token inválido. Use: Bearer <token>'
+        });
+    }
+
+    const token = parts[1];
+    jwt.verify(token, SECRET_KEY, (err, decoded) => {
+        if (err) {
+            return res.status(401).json({
+                success: false,
+                status: 401,
+                error: 'Unauthorized',
+                message: 'Token inválido o expirado',
+                detalle: err.message
+            });
+        }
+        req.user = decoded;
+        next();
+    });
+};
+
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         success: true,
