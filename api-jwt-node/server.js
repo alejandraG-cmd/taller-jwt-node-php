@@ -34,6 +34,30 @@ const escribirDatos = (data) => {
     fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
 };
 
+// LOGIN -> Genera el Token JWT
+app.post('/api/login', (req, res) => {
+    const { username, password } = req.body || {};
+
+    if (username === 'admin' && password === '123456') {
+        const payload = { userId: 1, username: 'admin', role: 'administrador' };
+        const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '1h' });
+
+        return res.status(200).json({
+            success: true,
+            status: 200,
+            message: 'Autenticación exitosa. Token generado.',
+            token
+        });
+    }
+
+    return res.status(401).json({
+        success: false,
+        status: 401,
+        error: 'Unauthorized',
+        message: 'Credenciales inválidas. Usa username: admin / password: 123456'
+    });
+});
+
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         success: true,
